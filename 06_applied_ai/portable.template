@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finora | Root Cause Investigator</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f7f8;color:#153447;margin:0;font:16px/1.5 system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:32px 4%}
+header{font-weight:bold;color:#037569;letter-spacing:2px;font-size:13px}h1{letter-spacing:-.045em;font-size:clamp(28px,5vw,44px);margin:12px 0 4px}
+p{margin:8px 0 18px}h2{font-size:20px;margin:0 0 8px}small,label{font-size:14px;color:#466473}
+.controls,.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+select,button,section{font:inherit;border:1px solid #d2e0e4;background:white;border-radius:12px;color:inherit;padding:14px}
+select{width:100%;margin-top:5px;font-size:15px}button{cursor:pointer;text-align:left}button.active{border:2px solid #007769;background:#eaf7f5}
+button strong{display:block;font-size:26px}section{margin:14px 0;padding:20px}.summary{background:#14354a;color:white}.summary p{margin:0}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}th,td{padding:10px 7px;border-bottom:1px solid #e2eaed;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+.scroll{overflow:auto}svg{width:100%;display:block}a{color:#007569}footer{font-size:14px;color:#47616e} @media(max-width:700px){.controls,.cards{grid-template-columns:1fr;gap:6px}button strong{display:inline;margin:0 8px;font-size:18px}section{padding:12px}}
+</style><main><header>FINORA &nbsp; / &nbsp; PRODUCT ANALYTICS</header>
+<h1>Root Cause Investigator</h1><small>Interactive snapshot · Synthetic banking data · No network connection required</small>
+<noscript>Enable JavaScript in your browser to explore the dashboard.</noscript>
+<div class="controls"><label>Week ending<select id="date"></select></label><label>Compare with<select id="lag"><option value="1">Previous week</option><option value="4">Four weeks earlier</option></select></label><label>Break down by<select id="group"></select></label></div>
+<div id="cards" class="cards"></div><small id="definition"></small><div id="results" aria-live="polite"></div>
+<footer>All 480 comparisons use the same SQL, Python and anomaly model as the Streamlit app. Flags identify unusual changes, not proven causes. Each breakdown explains the same total. Do not add across breakdowns.<p>Jordan Tasker · <a href="https://github.com/jtasker811/product-analytics-and-decision-science/tree/main/06_applied_ai">Methodology and source</a></p></footer></main>
+<script>
+const [metrics,dims,definitions,dates,data]=__DATA__;
+const el=id=>document.getElementById(id);
+let metric=0;
+const fmt=(x,m,d=false)=>(x<0?'−':d?'+':'')+(m===2?'£':'')+Math.abs(x).toFixed(m===0?2:3)+(m===0?(d?' pp':'%'):'');
+function render(){
+ const w=+el('date').value,l=+el('lag').value,d=+el('group').value,m=metric;
+ const view=i=>data[[i,w,l,d].join('-')];
+ el('cards').innerHTML=metrics.map((name,i)=>{
+ const [ys,alert]=view(i),change=ys[15]-ys[15-l];
+ return '<button onclick="metric='+i+';render()" class="'+(i===m?'active':'')+'" aria-pressed="'+(i===m)+'">'+name+'<strong>'+fmt(ys[15],i)+'</strong><span style="color:'+(change<0?'#aa3c2b':'#007769')+'">'+fmt(change,i,true)+'</span> '+(alert?' · Unusual':'')+'</button>'
+ }).join('');
+ el('definition').textContent=definitions[m]+' Select any metric above. “pp” means percentage points.';
+ const [y,flag,parts]=view(m),sum=fn=>parts.reduce((s,r)=>s+fn(r),0),mix=sum(r=>r[5]),within=sum(r=>r[6]),fixed=sum(r=>r[1]*r[4]);
+ const lo=Math.min(...y),hi=Math.max(...y),coords=y.map((v,i)=>[22+i*46,135-100*(v-lo)/(hi-lo||1)]);
+ const lead=parts.slice().sort((a,b)=>Math.abs(b[6])-Math.abs(a[6]))[0];
+ el('results').innerHTML=`<section class="summary"><h2>${metrics[m]} moved from ${fmt(y[15-l],m)} to ${fmt(y[15],m)}</h2><p>Customer mix contributed <b>${fmt(mix,m,true)}</b>. Changes within groups contributed <b>${fmt(within,m,true)}</b>.</p></section>
+ <section><h2>${metrics[m]} over 16 weeks</h2>
+ <svg viewBox="0 0 810 182" role="img" aria-label="Trend ending at ${fmt(y[15],m)}">
+ <path d="M22 35H712 M22 85H712 M22 135H712" stroke="#d6e2e4"/>
+ <polyline points="${coords.map(c=>c.join(',')).join(' ')}" fill="none" stroke="#007569" stroke-width="3"/>
+ <g fill="#14354a" font-size="15"><text x="22" y="18">High ${fmt(hi,m)} · Low ${fmt(lo,m)}</text>
+ <text x="720" y="${coords[15][1]+5}">${fmt(y[15],m)}</text>
+ ${[0,5,10,15].map(i=>'<text x="'+(4+i*46)+'" y="165">'+dates[w-15+i].slice(0,6)+'</text>').join('')}</g></svg></section>
+ <section><h2>${dims[d]}</h2><div class="scroll"><table><thead><tr><th>Group</th><th>Customers</th><th>Prior share</th><th>Share now</th><th>Prior result</th><th>Now</th><th>Within-group impact</th></tr></thead><tbody>
+ ${parts.map(r=>'<tr>'+[r[0],r[7].toLocaleString('en-US'),fmt(100*r[1],0),fmt(100*r[2],0),fmt(r[3],m),fmt(r[4],m),fmt(r[6],m,true)].map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
+ <p>Holding the earlier group shares fixed would give <b>${fmt(fixed,m)}</b>, compared with ${fmt(y[15],m)} observed.</p>
+ <b>Investigate first · ${lead[0]}</b><br>${['Check onboarding and first-purchase failures.','Compare partner campaigns and traffic quality.','Check release dates and payment failures by device.','Review plan changes and pricing.'][d]}</section>`;
+}
+el('date').innerHTML=dates.slice(-20).reverse().map((t,i)=>'<option value="'+(112-i)+'">'+t+'</option>').join('');
+el('group').innerHTML=dims.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('');
+for(const id of ['date','lag','group'])el(id).onchange=render;
+render();
+</script></html>

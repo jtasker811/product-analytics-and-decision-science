@@ -2,6 +2,22 @@
 
 Jordan Tasker · Senior Data Analyst
 
+Seven decision-led analyses of a fictional UK bank, Finora, covering experimentation, causal inference, modeling and applied AI. Each one starts with a business question, uses simulated data and ends with a recommendation. Every folder has its own README, notebook and tests.
+
+**Start here.** [A/B testing](01_experimentation/README.md) shows how I design and check an experiment, then turn the result into a business decision. [Predictive modeling](07_predictive_modeling/README.md) shows how I compare models with a simple baseline and test them on later customers.
+
+## Run it yourself
+
+The code needs Python 3.13. The pinned packages installed cleanly in a fresh virtual environment.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Folders 06 and 07 have their own `requirements.txt` with extra packages. Install the one for the project you want to run, then run `python -m unittest` from that folder. In `01_experimentation`, run `python -m unittest discover -s tests`. XGBoost on macOS needs an OpenMP runtime (`brew install libomp`). All data is generated from fixed seeds, so there are no files to download.
+
 ## How I approach analysis
 
 I came to analytics through a degree in modern languages. Over my last few roles, I’ve learned from working with stakeholders that the most useful analyses start with the decision a team needs to make. I explain the calculations in plain English so people can follow the reasoning, challenge the assumptions and decide what to do next without having to read the code.

@@ -69,10 +69,10 @@ The [optional AI analyst](finora_hypotheses.py) sends a preset business question
 
 This feature requires a server-side API key. Without one, the dashboard shows calculated results only. The offline dashboard does not call an AI service.
 
-## Bringing Streamlit to DailyPay
+## Streamlit in my day job
 
-I introduced Streamlit apps to DailyPay’s analytics team through our Snowflake integration. These apps have expanded self-service analytics across the organization. Teams can now answer more routine questions on their own, freeing up time for the analytics team to investigate why key metrics change and evaluate which product decisions are worth pursuing.
+In my role as a Senior Data Analyst, I build Streamlit apps on top of our data warehouse so colleagues can answer routine questions themselves. That leaves more of the analytics team’s time for explaining why key metrics change and weighing which product decisions are worth pursuing.
 
-I often use Streamlit when I want more control over how people interact with a dashboard than I typically get in Tableau. With the data ready, I can use a large language model to help draft the Python code and build a working prototype in minutes. Before release, the team still needs to verify the calculations, review permissions and test the workflow with users.
+I often reach for Streamlit when I want more control over how people interact with a dashboard than I typically get in Tableau. With the data ready, I can use a large language model to help draft the Python code and build a working prototype in minutes. Before release, the team still needs to verify the calculations, review permissions and test the workflow with users.
 
-The Finora app is an independent simulation. It uses no DailyPay systems or customer data.
+The Finora app is an independent simulation built on my own time. It uses no employer systems, code or data, and it does not describe any employer’s products, metrics or results.

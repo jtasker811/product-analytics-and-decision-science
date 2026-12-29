@@ -3,6 +3,17 @@ import os
 import json
 from finora_hypotheses import generate, QUESTIONS, AnalysisError
 import streamlit as st
+# The portfolio links directly to the sequence demo on this deployment.
+if st.query_params.get("project") == "next-action":
+    import sys
+    from pathlib import Path
+    folder = str(Path(__file__).resolve().parents[1] / "08_sequence_modeling")
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+    from demo import show
+    show()
+    st.stop()
+
 from engine import DATES, METRICS, DIMS, DEFINITIONS, warehouse, series, explain, anomaly, fmt
 from guide import route, TOPICS
 

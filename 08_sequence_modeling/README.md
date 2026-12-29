@@ -1,12 +1,14 @@
 # Can a neural network learn a customer’s banking routine?
 
-After a balance check, Finora has space for one prominent shortcut. Should it highlight **View savings**, **Move to savings**, **Pay a bill**, or **Send money**?
+After a balance check, Finora has space for one prominent shortcut. Should it highlight **View savings**, **Move to savings**, **Pay a bill**, **Send money**, **View transactions**, or **Manage card**?
 
-I trained a Transformer encoder and a GRU in PyTorch using 20,000 simulated customer histories. **The Transformer predicted the next task correctly 74.0% of the time.** It matched a rule that picks the most frequent first task from the last three visits. I’d test that rule first.
+I trained a Transformer encoder and a GRU in PyTorch using 20,000 simulated customer histories. **The Transformer predicted the next task correctly 73.9% of the time.** A simple rule that selects the most frequent first task from the last three visits scored 74.4%. Ties go to the most recent task. I’d test that rule first.
 
 [Interactive demo](https://finora-analytics.streamlit.app/?project=next-action) · [Notebook](analysis.ipynb) · [Network architecture](networks.py)
 
 ## What the networks learned
+
+The demo includes four starting profiles. Each visit has two editable tasks. Adding a visit drops the oldest one. When both models agree, the demo highlights their choice. Otherwise it keeps the standard layout.
 
 Imagine someone pays a bill and moves money to savings on every visit. Counting those events gives us a tie. Looking at which task they usually do first gives us a clue.
 
@@ -14,14 +16,14 @@ I changed the order on just the oldest visit. Each row shows the first task afte
 
 | Oldest visit | Second visit | Latest visit | Transformer’s pick | GRU’s pick |
 |---|---|---|---|---|
-| Pay a bill | Save | Pay a bill | Pay a bill (65.3%) | Pay a bill (78.1%) |
-| Save | Save | Pay a bill | Save (61.6%) | Save (61.6%) |
+| Pay a bill | Save | Pay a bill | Pay a bill (75.1%) | Pay a bill (72.2%) |
+| Save | Save | Pay a bill | Save (79.6%) | Save (76.1%) |
 
 Both networks changed their prediction even though the most recent visit stayed the same. The percentages are scores for these examples. Accuracy measures how often the first choice was right across the entire test group.
 
 ## How I set up the test
 
-1. **Build a routine.** I gave each simulated customer two possible first tasks. On each visit they choose their usual one 80% of the time and the other 20%. I added one to five later events to each completed visit. These assumptions make repeat behavior easy to study. The frequencies are invented.
+1. **Build a routine.** I assigned each simulated customer one usual task. On each visit they choose it 80% of the time. The remaining 20% is split evenly across the other five tasks. I added one to five later events to each completed visit. These assumptions make repeat behavior easy to study. The frequencies are invented.
 2. **Stop at the decision.** The models see three past visits and the start of a fourth, ending at the balance check. I keep the next task separate as the answer. Every simulated customer continues to a task. A live app would also need to handle customers who leave.
 3. **Train and check.** I used 14,000 customers to train each network, 3,000 to choose which training round to keep and 3,000 to measure final performance. Each round compares predictions with actual tasks and adjusts the network. I kept the round that penalized confident mistakes least on the middle group.
 4. **Compare like with like.** Every method gets the same customers and cutoff. The comparisons below change how much detail each method gets about the order of events.
@@ -30,7 +32,7 @@ Both networks changed their prediction even though the most recent visit stayed 
 
 An **encoder** reads the history we already have and turns it into a summary. Here, each event gets a list of 32 learned numbers called an embedding. A second list marks its position within the visit. Positions start over when the app opens, so the first tasks on different visits line up.
 
-**Attention** lets the network weigh earlier events when interpreting the latest balance check. I used two layers, each with four attention heads, so the model can compare several patterns at once. A final layer turns the summary at the last visible event into four scores. The network never sees the future task.
+**Attention** lets the network weigh earlier events when interpreting the latest balance check. I used two layers, each with four attention heads, so the model can compare several patterns at once. A final layer turns the summary at the last visible event into six scores. The network never sees the future task.
 
 | Approach | When I would use it | Trade-off |
 |---|---|---|
@@ -44,17 +46,17 @@ A **decoder** can generate a sequence one step at a time, as in text generation.
 
 | Method | Correct out of 3,000 | Accuracy | Training time |
 |---|---:|---:|---:|
-| Transformer encoder | 2,219 | 74.0% | 30.25 s |
-| GRU | 2,209 | 73.6% | 4.75 s |
-| XGBoost with counts, recency and last three events | 1,848 | 61.6% | 0.08 s |
-| XGBoost with first-task counts added | 2,216 | 73.9% | 0.09 s |
-| Most frequent first task | 2,219 | 74.0% | No training |
+| Transformer encoder | 2,218 | 73.9% | 29.46 s |
+| GRU | 2,225 | 74.2% | 4.87 s |
+| XGBoost with counts, recency and last three events | 1,736 | 57.9% | 0.12 s |
+| XGBoost with first-task counts added | 2,215 | 73.8% | 0.13 s |
+| Most frequent first task | 2,232 | 74.4% | No training |
 
-Timings come from one laptop CPU run using two threads. **Precision** asks how often a particular suggestion was right. The Transformer picked “Move to savings” 753 times and got it right 575 times (76.4%).
+Timings come from one laptop CPU run using two threads. **Precision** asks how often a particular suggestion was right. The Transformer picked “Move to savings” 529 times and got it right 390 times (73.7%).
 
-The Transformer got 371 more answers right than the basic tree model. Giving the trees counts of how often each task came first reduced that gap to three. The neural networks learned a useful pattern from event sequences. Once I knew which pattern mattered, I could capture it with a simple count.
+The Transformer got 482 more answers right than the basic tree model. Giving the trees counts of how often each task came first reduced that gap to three. The neural networks learned a useful pattern from event sequences. Once I knew which pattern mattered, I could capture it with a simple count.
 
-**Why 74%?** Even knowing the customer's usual task would give about 80% accuracy on average under these rules. Three visits give us an imperfect view of that preference. This is a controlled example with four choices and strong routines. The score cannot be compared directly with an eight-event forecast or treated as an expected banking industry result.
+**What limits accuracy?** Even knowing the customer's usual task would give about 80% accuracy on average under these rules. Three visits give us an imperfect view of that preference. This is a controlled example with six choices and strong routines. The score cannot be compared directly with an eight-event forecast or treated as an expected banking industry result.
 
 ## Would the shortcut help?
 

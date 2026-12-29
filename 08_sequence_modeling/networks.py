@@ -1,6 +1,6 @@
 import torch
 from torch import nn
-from bank_visits import N
+from bank_visits import N, TASKS
 
 
 class SequenceModel(nn.Module):
@@ -15,7 +15,7 @@ class SequenceModel(nn.Module):
             self.blocks = nn.ModuleList([
                 nn.TransformerEncoderLayer(32, 4, 64, dropout=.1, batch_first=True)
                 for _ in range(2)])
-        self.head = nn.Linear(32, 4)
+        self.head = nn.Linear(32, len(TASKS))
 
     def forward(self, x):
         h = self.events(x)

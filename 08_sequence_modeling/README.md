@@ -1,6 +1,6 @@
 # Can the order of banking activity help predict what happens next?
 
-**Keep XGBoost for the first pilot.** With 3,000 unseen customers, it predicted 117 more next events correctly than a rule using only the last event. Neither neural network improved on that result. The Transformer took about 29 seconds to train on a laptop, so testing the idea was inexpensive.
+**Start with XGBoost as the benchmark.** On 3,000 simulated customers held out for testing, it predicted 117 more next events correctly than a rule using only the last event. Neither neural network improved on that result. The Transformer took about 29 seconds to train on a laptop, so testing the idea was inexpensive.
 
 [Open the interactive demo](https://finora-analytics.streamlit.app/?project=next-action) · [Read the notebook](analysis.ipynb) · [Model code](networks.py)
 
@@ -11,6 +11,27 @@
 Finora is considering shortcuts on its app home screen. Should it invest in a neural network to personalize them? I started with a smaller question. Given a customer's recent history, how well can we predict the very next recorded event?
 
 The history includes app activity and payments. A salary deposit can arrive without the customer opening the app. That makes this a useful test of sequence prediction, but it also limits what we can do with the answer. Before showing shortcuts I would train on actions a customer can take from the home screen.
+
+## Is 38% good enough for a shortcut?
+
+I built a small dataset of 20,000 simulated banking histories with eight possible next events. I used familiar patterns, like checking a balance after payday, and added randomness so the same history could lead to different outcomes. I chose how often those patterns occur. Real customer data could be more predictable or less.
+
+**Accuracy** asks how often the first guess was right across all 3,000 test customers. XGBoost got 1,141 right (38.0%). A simple rule that uses only the last event got 1,024 right (34.1%). That works out to **39 extra correct predictions per 1,000 customers**. Even with that improvement, the first guess was wrong about six times in ten.
+
+**Precision** asks a narrower question. When the model suggested a particular action, how often did that action happen next?
+
+| XGBoost’s first guess | Times predicted | Times correct | Precision |
+|---|---:|---:|---:|
+| Move to savings | 425 | 235 | 55.3% |
+| Pay a bill | 279 | 142 | 50.9% |
+| Check balance | 874 | 341 | 39.0% |
+| Card purchase | 1,192 | 370 | 31.0% |
+
+[Code for all eight events](precision.py). The model rarely picked some events first. For example, it predicted a salary deposit just twice, too few times to judge its reliability.
+
+**What would I expect in practice?** A support ticket often follows a set workflow. One [study of help desk records (Table 4)](https://kodu.ut.ee/~dumas/pubs/bpm2019lstm.pdf#page=15) reported 78.9% next-event accuracy. A customer checking a balance has more freedom to choose what happens next. Different event definitions and workflows make that score a poor target for a banking app.
+
+If Finora has room for three shortcuts, the actual event appeared in XGBoost’s top three 68.2% of the time, versus 65.5% for the simple rule. Some events, like incoming deposits, cannot be shortcuts. I’d first narrow the choices to tasks customers can start, then test whether adding time since payday and the customer’s usual tasks improves results on a later month. I’d compare against the three shortcuts already on screen and check new and returning customers separately.
 
 ## What changes when two events trade places?
 

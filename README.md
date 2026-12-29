@@ -95,7 +95,7 @@ A predictive model uses past behavior to estimate what might happen next. Finora
 
 I trained two small neural networks on simulated customer journeys. When I swapped the order of a salary deposit and a savings page visit, the GRU changed its prediction. The Transformer still picked the same event.
 
-**Start with XGBoost.** It predicted 38.0% of next events correctly, compared with 37.7% for the GRU and 37.2% for the Transformer. It also trained fastest.
+**XGBoost predicted 38.0% of next events correctly** across 3,000 simulated test customers. That’s 39 more correct predictions per 1,000 than a simple rule using the last event. The GRU scored 37.7% and the Transformer scored 37.2%.
 
 [Sequence modeling case study](08_sequence_modeling/README.md) · [Model comparison](08_sequence_modeling/analysis.ipynb)
 

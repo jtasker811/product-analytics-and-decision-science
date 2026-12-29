@@ -1,7 +1,7 @@
 """Six possible shortcuts, scored locally from the last three visits."""
 import streamlit as st
-from bank_visits import LABELS, TASKS, EVENTS
-from shortcut_scores import predict
+from banking_events import LABELS, TASKS, EVENTS
+from task_scores import predict
 
 PROFILES = {
     "Regular saver": [(5, 4), (4, 5), (5, 9)],

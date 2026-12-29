@@ -66,4 +66,4 @@ Predicting what customers usually do answers only half the question. To learn **
 
 ### Reproduce the study
 
-Install [requirements.txt](requirements.txt) in a Python 3.13 environment. Run `python train.py` to generate the [histories](bank_visits.py), fit the models and save weights and [results](results.json). Run `python -m unittest` and `streamlit run shortcut_demo.py`. The demo uses NumPy and the saved weights. No API key or GPU is required.
+Install [requirements.txt](requirements.txt) in a Python 3.13 environment. Run `python train.py` to generate the [histories](banking_events.py), fit the models and save weights and [results](results.json). Run `python -m unittest` and `streamlit run visit_builder.py`. The demo uses NumPy and the saved weights. No API key or GPU is required.

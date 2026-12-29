@@ -1,6 +1,6 @@
 # Which cardholders are likely to stop making purchases?
 
-**Pilot a support message with customers ranked by Random Forest.** With room to contact 1,000 people, the model identified 477 who went on to make no purchases for 30 days. Choosing people who had gone longest without a purchase identified 347. That gives the team 130 more opportunities to help. How many customers would respond is still unknown.
+**Pilot a support message with customers ranked by Random Forest.** With room to contact 1,000 people, the model identified 477 who went on to make no purchases for 30 days. Choosing people who had gone longest without a purchase identified 347. That gives the team 130 more opportunities to help. In plain terms, the model finds more of the customers who are about to go quiet. How many would respond to a message is still unknown, which is why the next step is a small test.
 
 *Finora · 60,000 simulated cardholders · March through August 2026*
 
@@ -74,7 +74,3 @@ The score rose from **18.5% to 43.3%**. Declines contributed 21.1 percentage poi
 4. **Monitor the ranking separately.** Check missing transactions and unusual shifts in declines before scoring. Once outcomes mature, compare precision, recall, lift and predicted versus actual rates in an untouched sample. Investigate sustained deterioration against the simple rule before retraining.
 
 High-risk customers might be hard to influence. If the test shows a benefit, I would use [uplift modeling](../04_uplift/README.md) to investigate who changes behavior because of the message.
-
-### Reproducibility
-
-The [notebook](analysis.ipynb) includes the saved results. It runs from this directory with Python 3.13 and the packages in [requirements.txt](requirements.txt). XGBoost needs an OpenMP runtime on macOS. The simulation uses fixed seeds and requires no customer files. Run `python -m unittest` here to check eligibility, timing, customer separation, ranking and SHAP totals.

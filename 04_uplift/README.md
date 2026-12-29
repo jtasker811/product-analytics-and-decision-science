@@ -1,6 +1,6 @@
 # Who should get a £2 card reward?
 
-**Pilot the offer with occasional card users.** In the simulation, reaching 20,000 customers selected by expected behavior change generated an estimated **£16,176 gain**. Sending the same number of offers to frequent spenders produced a **£31,596 loss**.
+**Pilot the offer with occasional card users.** In the simulation, reaching 20,000 customers selected by expected behavior change generated an estimated **£16,176 gain**. Sending the same number of offers to frequent spenders produced a **£31,596 loss**. In plain terms, rewarding people who would have hit five purchases anyway is what loses the money.
 
 ## What is uplift modeling?
 

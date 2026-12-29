@@ -73,7 +73,3 @@ The GRU took about one-sixth of the Transformer’s training time on this laptop
 My first step would be to evaluate later weeks of real sessions. I’d collect anonymous customer and visit IDs, timestamps, eligible shortcuts, what appeared on screen, and task completions or exits. I’d compare new and returning customers and retrain on progressively larger samples to see whether more history improves results.
 
 Predicting what customers usually do answers only half the question. To learn **which action Finora should take**, I’d randomly assign customers to the existing layout or the repeat-rule shortcut. I’d compare completion rates, time to finish and accidental taps. I’d add a neural version only if it improves on the rule in later data and justifies its running cost.
-
-### Reproduce the study
-
-Install [requirements.txt](requirements.txt) in a Python 3.13 environment. Run `python train.py` to generate the [histories](banking_events.py), fit the models and save weights and [results](results.json). Run `python -m unittest` and `streamlit run visit_builder.py`. The demo uses NumPy and the saved weights. No API key or GPU is required.

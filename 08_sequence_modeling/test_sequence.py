@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 import numpy as np
 import torch
-from journeys import sessions, TASKS
-from inference import weights, predict
+from bank_visits import sessions, TASKS
+from shortcut_scores import weights, predict
 from networks import SequenceModel
 
 
@@ -42,7 +42,7 @@ class SequenceTests(unittest.TestCase):
 
     def test_app(self):
         from streamlit.testing.v1 import AppTest
-        app = AppTest.from_file('demo.py').run()
+        app = AppTest.from_file('shortcut_demo.py').run()
         self.assertFalse(app.exception)
         before = [v.value for v in app.markdown]
         app.selectbox[0].select('Save first').run()

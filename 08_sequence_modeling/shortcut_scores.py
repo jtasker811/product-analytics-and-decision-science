@@ -2,7 +2,7 @@
 from pathlib import Path
 from functools import lru_cache
 import numpy as np
-from journeys import N
+from bank_visits import N
 
 
 @lru_cache(maxsize=2)

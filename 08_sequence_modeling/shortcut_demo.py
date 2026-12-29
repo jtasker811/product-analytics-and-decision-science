@@ -1,7 +1,7 @@
 """Interactive comparison using the trained networks."""
 import streamlit as st
-from journeys import LABELS, TASKS
-from inference import predict
+from bank_visits import LABELS, TASKS
+from shortcut_scores import predict
 
 
 def show():

@@ -2,7 +2,7 @@
 
 After a balance check, Finora has space for one prominent shortcut. Should it highlight **View savings**, **Move to savings**, **Pay a bill**, **Send money**, **View transactions**, or **Manage card**?
 
-I trained a Transformer encoder and a GRU in PyTorch using 20,000 simulated customer histories. **The Transformer predicted the next task correctly 73.9% of the time.** A simple rule that selects the most frequent first task from the last three visits scored 74.4%. Ties go to the most recent task. I’d test that rule first.
+I trained a GRU and a Transformer encoder in PyTorch on simulated banking histories. **Both predicted about 74% of next tasks correctly.** A simple rule that picks the most frequent first task from the last three visits scored 74.4%. Ties go to the most recent task. I’d test that rule first.
 
 [Interactive demo](https://finora-analytics.streamlit.app/?project=next-action) · [Notebook](analysis.ipynb) · [Network architecture](networks.py)
 
@@ -57,6 +57,16 @@ Timings come from one laptop CPU run using two threads. **Precision** asks how o
 The Transformer got 482 more answers right than the basic tree model. Giving the trees counts of how often each task came first reduced that gap to three. The neural networks learned a useful pattern from event sequences. Once I knew which pattern mattered, I could capture it with a simple count.
 
 **What limits accuracy?** Even knowing the customer's usual task would give about 80% accuracy on average under these rules. Three visits give us an imperfect view of that preference. This is a controlled example with six choices and strong routines. The score cannot be compared directly with an eight-event forecast or treated as an expected banking industry result.
+
+## Why didn’t the larger Transformer do better?
+
+The GRU got **seven more predictions right out of 3,000**. It got 51 right that the Transformer missed, while the Transformer got 44 right that the GRU missed.
+
+I gave both networks just three past visits. In the simulation, customers choose their usual task 80% of the time. A running memory can capture that routine. The Transformer can compare events much farther apart, but these short histories give it little opportunity to use that strength.
+
+**Could the lead be down to chance?** I drew 10,000 new samples from the test group, keeping each customer’s two predictions together. The middle 95% of results ranged from the GRU trailing by 0.4 percentage points to leading by 0.9. Either model could come out ahead. This check covers variation in test customers only. I trained each network once.
+
+The GRU took about one-sixth of the Transformer’s training time on this laptop. I’d test the repeat rule first because it got 2,232 right with no training. I’d revisit the networks with longer histories where routines change around payday or vary across products.
 
 ## Would the shortcut help?
 

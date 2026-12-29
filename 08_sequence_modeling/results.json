@@ -1,59 +1,103 @@
 {
-  "XGBoost": {
-    "correct": 1141,
-    "top3": 2047,
-    "loss": 1.7046300172805786,
-    "seconds": 0.13,
-    "microseconds": 68.2,
-    "bytes": 722970,
-    "step": 55,
-    "validation": {
-      "correct": 1154,
-      "top3": 2062,
-      "loss": 1.6993963718414307
-    }
-  },
   "GRU": {
-    "correct": 1131,
-    "top3": 2038,
-    "loss": 1.722476601600647,
-    "seconds": 4.45,
-    "microseconds": 227.5,
-    "bytes": 29384,
-    "step": 7,
-    "validation": {
-      "correct": 1162,
-      "top3": 2042,
-      "loss": 1.7053223848342896
-    }
+    "correct": 2209,
+    "top3": 2891,
+    "loss": 0.6900367736816406,
+    "precision_counts": {
+      "View savings": [
+        584,
+        787
+      ],
+      "Move to savings": [
+        581,
+        770
+      ],
+      "Pay a bill": [
+        549,
+        768
+      ],
+      "Send money": [
+        495,
+        675
+      ]
+    },
+    "epoch": 12,
+    "seconds": 4.75
   },
   "Transformer": {
-    "correct": 1116,
-    "top3": 2029,
-    "loss": 1.7266064882278442,
-    "seconds": 29.34,
-    "microseconds": 180.4,
-    "bytes": 82462,
-    "step": 6,
-    "validation": {
-      "correct": 1128,
-      "top3": 2061,
-      "loss": 1.719679355621338
-    }
+    "correct": 2219,
+    "top3": 2892,
+    "loss": 0.6878831386566162,
+    "precision_counts": {
+      "View savings": [
+        584,
+        787
+      ],
+      "Move to savings": [
+        575,
+        753
+      ],
+      "Pay a bill": [
+        555,
+        775
+      ],
+      "Send money": [
+        505,
+        685
+      ]
+    },
+    "epoch": 11,
+    "seconds": 30.25
   },
-  "Last event": {
-    "correct": 1024,
-    "top3": 1965,
-    "loss": 1.7646856825464539,
-    "validation": {
-      "correct": 1037,
-      "top3": 1988,
-      "loss": 1.7600257875360379
-    }
+  "XGBoost": {
+    "correct": 1848,
+    "top3": 2841,
+    "loss": 0.9874448180198669,
+    "precision_counts": {
+      "View savings": [
+        494,
+        808
+      ],
+      "Move to savings": [
+        478,
+        753
+      ],
+      "Pay a bill": [
+        453,
+        732
+      ],
+      "Send money": [
+        423,
+        707
+      ]
+    },
+    "seconds": 0.08
   },
-  "selected": "XGBoost",
-  "gap95": [
-    -0.019,
-    0.0026666666666666666
-  ]
+  "XGBoost with session counts": {
+    "correct": 2216,
+    "top3": 2897,
+    "loss": 0.6926142573356628,
+    "precision_counts": {
+      "View savings": [
+        581,
+        782
+      ],
+      "Move to savings": [
+        573,
+        751
+      ],
+      "Pay a bill": [
+        557,
+        780
+      ],
+      "Send money": [
+        505,
+        687
+      ]
+    },
+    "seconds": 0.09
+  },
+  "Repeat rule": {
+    "correct": 2219
+  }
 }

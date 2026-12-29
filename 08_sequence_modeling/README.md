@@ -1,87 +1,67 @@
-# Can the order of banking activity help predict what happens next?
+# Can a neural network learn a customer’s banking routine?
 
-**Start with XGBoost as the benchmark.** On 3,000 simulated customers held out for testing, it predicted 117 more next events correctly than a rule using only the last event. Neither neural network improved on that result. The Transformer took about 29 seconds to train on a laptop, so testing the idea was inexpensive.
+After a balance check, Finora has space for one prominent shortcut. Should it highlight **View savings**, **Move to savings**, **Pay a bill**, or **Send money**?
 
-[Open the interactive demo](https://finora-analytics.streamlit.app/?project=next-action) · [Read the notebook](analysis.ipynb) · [Model code](networks.py)
+I trained a Transformer encoder and a GRU in PyTorch using 20,000 simulated customer histories. **The Transformer predicted the next task correctly 74.0% of the time.** It matched a rule that picks the most frequent first task from the last three visits. I’d test that rule first.
 
-![Next event accuracy was 34.1% using the last event, 37.2% with the Transformer, 37.7% with the GRU and 38.0% with XGBoost.](accuracy.png)
+[Interactive demo](https://finora-analytics.streamlit.app/?project=next-action) · [Notebook](analysis.ipynb) · [Network architecture](networks.py)
 
-## The product decision
+## What the networks learned
 
-Finora is considering shortcuts on its app home screen. Should it invest in a neural network to personalize them? I started with a smaller question. Given a customer's recent history, how well can we predict the very next recorded event?
+Imagine someone pays a bill and moves money to savings on every visit. Counting those events gives us a tie. Looking at which task they usually do first gives us a clue.
 
-The history includes app activity and payments. A salary deposit can arrive without the customer opening the app. That makes this a useful test of sequence prediction, but it also limits what we can do with the answer. Before showing shortcuts I would train on actions a customer can take from the home screen.
+I changed the order on just the oldest visit. Each row shows the first task after checking the balance. Both tasks still happen on every visit.
 
-## Is 38% good enough for a shortcut?
+| Oldest visit | Second visit | Latest visit | Transformer’s pick | GRU’s pick |
+|---|---|---|---|---|
+| Pay a bill | Save | Pay a bill | Pay a bill (65.3%) | Pay a bill (78.1%) |
+| Save | Save | Pay a bill | Save (61.6%) | Save (61.6%) |
 
-I built a small dataset of 20,000 simulated banking histories with eight possible next events. I used familiar patterns, like checking a balance after payday, and added randomness so the same history could lead to different outcomes. I chose how often those patterns occur. Real customer data could be more predictable or less.
+Both networks changed their prediction even though the most recent visit stayed the same. The percentages are scores for these examples. Accuracy measures how often the first choice was right across the entire test group.
 
-**Accuracy** asks how often the first guess was right across all 3,000 test customers. XGBoost got 1,141 right (38.0%). A simple rule that uses only the last event got 1,024 right (34.1%). That works out to **39 extra correct predictions per 1,000 customers**. Even with that improvement, the first guess was wrong about six times in ten.
+## How I set up the test
 
-**Precision** asks a narrower question. When the model suggested a particular action, how often did that action happen next?
+1. **Build a routine.** I gave each simulated customer two possible first tasks. On each visit they choose their usual one 80% of the time and the other 20%. I added one to five later events to each completed visit. These assumptions make repeat behavior easy to study. The frequencies are invented.
+2. **Stop at the decision.** The models see three past visits and the start of a fourth, ending at the balance check. I keep the next task separate as the answer. Every simulated customer continues to a task. A live app would also need to handle customers who leave.
+3. **Train and check.** I used 14,000 customers to train each network, 3,000 to choose which training round to keep and 3,000 to measure final performance. Each round compares predictions with actual tasks and adjusts the network. I kept the round that penalized confident mistakes least on the middle group.
+4. **Compare like with like.** Every method gets the same customers and cutoff. The comparisons below change how much detail each method gets about the order of events.
 
-| XGBoost’s first guess | Times predicted | Times correct | Precision |
-|---|---:|---:|---:|
-| Move to savings | 425 | 235 | 55.3% |
-| Pay a bill | 279 | 142 | 50.9% |
-| Check balance | 874 | 341 | 39.0% |
-| Card purchase | 1,192 | 370 | 31.0% |
+## Why a Transformer encoder?
 
-[Code for all eight events](precision.py). The model rarely picked some events first. For example, it predicted a salary deposit just twice, too few times to judge its reliability.
+An **encoder** reads the history we already have and turns it into a summary. Here, each event gets a list of 32 learned numbers called an embedding. A second list marks its position within the visit. Positions start over when the app opens, so the first tasks on different visits line up.
 
-**What would I expect in practice?** A support ticket often follows a set workflow. One [study of help desk records (Table 4)](https://kodu.ut.ee/~dumas/pubs/bpm2019lstm.pdf#page=15) reported 78.9% next-event accuracy. A customer checking a balance has more freedom to choose what happens next. Different event definitions and workflows make that score a poor target for a banking app.
+**Attention** lets the network weigh earlier events when interpreting the latest balance check. I used two layers, each with four attention heads, so the model can compare several patterns at once. A final layer turns the summary at the last visible event into four scores. The network never sees the future task.
 
-If Finora has room for three shortcuts, the actual event appeared in XGBoost’s top three 68.2% of the time, versus 65.5% for the simple rule. Some events, like incoming deposits, cannot be shortcuts. I’d first narrow the choices to tasks customers can start, then test whether adding time since payday and the customer’s usual tasks improves results on a later month. I’d compare against the three shortcuts already on screen and check new and returning customers separately.
-
-## What changes when two events trade places?
-
-Imagine two customers who both open the app, check their balance and later check it again. Both visit the savings page and receive their salary in between. Only the order changes.
-
-| Between balance checks | GRU’s first choice | Transformer’s first choice |
+| Approach | When I would use it | Trade-off |
 |---|---|---|
-| Salary arrives, then customer views savings | Move to savings (42.5%) | Pay a bill (64.7%) |
-| Customer views savings, then salary arrives | Pay a bill (72.7%) | Pay a bill (69.0%) |
+| Transformer encoder | Compare events across visits or classify a support message by topic | Can connect distant events directly. Comparing every pair gets expensive as histories grow. |
+| GRU (gated recurrent unit) | Update a prediction as each new event arrives | Carries a compact memory forward. Earlier details can fade. |
+| Tree model such as XGBoost | Work with a customer table of counts, recency and known habits | Trains quickly. An analyst has to decide which patterns to capture. |
 
-These are model scores for two examples. The [simulation](journeys.py) deliberately makes a savings transfer more likely after a deposit followed by a savings visit. The GRU picked up that pattern here. The Transformer still favored a bill payment in both cases. The demo shows how easy it is to get a confident prediction that misses a useful clue.
+A **decoder** can generate a sequence one step at a time, as in text generation. Finora needs one choice from a fixed menu, so an encoder with a classification layer is enough. [BERT4Rec](https://arxiv.org/abs/1904.06690) is another example of using encoders for recommendations. It learns by hiding items within histories. Here I hide only the next task.
 
-## How the comparison works
+## How well did the networks perform?
 
-I generated one history for each of 20,000 simulated customers. Each history contains 3 to 32 events. I used 14,000 customers to teach the models, 3,000 to choose between them and 3,000 for the final check. I removed the next event from each input before training.
-
-- **Last event** looks up the most common action after the one just observed.
-- **XGBoost** builds decision trees in sequence. I gave it event counts, the number of steps since each event and the last three events in order. It already has clues about timing.
-- **A gated recurrent unit (GRU)** reads the history one event at a time. It learns which details to keep in a running summary. A retailer could use the same approach to predict whether a shopper will return to their cart.
-- **A Transformer** compares events directly through a process called attention. A balance check can draw on an earlier payday as well as the previous event. The same principle lets a language model use earlier words when predicting what comes next.
-
-I chose the model with the best validation **log loss**. This measure penalizes a confident wrong answer more heavily than an uncertain one. It matters when deciding whether a prediction is strong enough to act on.
-
-## What the extra complexity bought
-
-| Method | Correct first choice | Actual event in top three | Test log loss ↓ |
+| Method | Correct out of 3,000 | Accuracy | Training time |
 |---|---:|---:|---:|
-| Last event | 1,024 | 65.5% | 1.765 |
-| XGBoost | 1,141 | 68.2% | 1.705 |
-| GRU | 1,131 | 67.9% | 1.722 |
-| Transformer | 1,116 | 67.6% | 1.727 |
+| Transformer encoder | 2,219 | 74.0% | 30.25 s |
+| GRU | 2,209 | 73.6% | 4.75 s |
+| XGBoost with counts, recency and last three events | 1,848 | 61.6% | 0.08 s |
+| XGBoost with first-task counts added | 2,216 | 73.9% | 0.09 s |
+| Most frequent first task | 2,219 | 74.0% | No training |
 
-I repeatedly resampled the same test customers to see how much the gap could vary. The 95% interval for Transformer accuracy relative to XGBoost ran from 1.9 percentage points lower to 0.3 points higher. The results leave room for a small advantage either way.
+Timings come from one laptop CPU run using two threads. **Precision** asks how often a particular suggestion was right. The Transformer picked “Move to savings” 753 times and got it right 575 times (76.4%).
 
-**Does timing help?** In a [follow-up check](counts.py), I kept XGBoost’s settings the same and removed recency and the last three event positions. Using counts alone, it got 751 predictions right (25.0%). Restoring the timing information raised that to 1,141 (38.0%). This comparison measures their combined benefit.
+The Transformer got 371 more answers right than the basic tree model. Giving the trees counts of how often each task came first reduced that gap to three. The neural networks learned a useful pattern from event sequences. Once I knew which pattern mattered, I could capture it with a simple count.
 
-| Model | Training time | One prediction | Saved size |
-|---|---:|---:|---:|
-| XGBoost | 0.13 s | 0.068 ms | 723 KB |
-| GRU | 4.45 s | 0.228 ms | 29 KB |
-| Transformer | 29.34 s | 0.180 ms | 82 KB |
+**Why 74%?** Even knowing the customer's usual task would give about 80% accuracy on average under these rules. Three visits give us an imperfect view of that preference. This is a controlled example with four choices and strong routines. The score cannot be compared directly with an eight-event forecast or treated as an expected banking industry result.
 
-One CPU run on an Apple Silicon Mac, using two threads. Prediction times are medians of 100 warm calls with inputs prepared, excluding the web app. Sizes cover saved trees or network weights. The GRU had the smallest file. XGBoost trained fastest in this setup.
+## Would the shortcut help?
 
-## What I would test before launch
+My first step would be to evaluate later weeks of real sessions. I’d collect anonymous customer and visit IDs, timestamps, eligible shortcuts, what appeared on screen, and task completions or exits. I’d compare new and returning customers and retrain on progressively larger samples to see whether more history improves results.
 
-First, check the ranking on later, real customer journeys using only events available when the app opens. Then randomly assign eligible customers to the current home screen or a personalized version. Compare task completion and time to completion. Watch for accidental taps, reversals and support requests. A model that anticipates behavior can still make the app harder to use.
+Predicting what customers usually do answers only half the question. To learn **which action Finora should take**, I’d randomly assign customers to the existing layout or the repeat-rule shortcut. I’d compare completion rates, time to finish and accidental taps. I’d add a neural version only if it improves on the rule in later data and justifies its running cost.
 
-### Reproducing the analysis
+### Reproduce the study
 
-From this folder, install the packages in [requirements.txt](requirements.txt). Run `python train.py` to train the models and rewrite the saved results, then `python chart.py` and `python -m unittest`. The [notebook](analysis.ipynb) uses the saved run. Timings and fitted scores can vary by environment.
-
-The [demo](demo.py) runs with `streamlit run demo.py`. It only needs Streamlit and NumPy. The [prediction code](inference.py) uses the saved neural network weights locally. No paid API, customer records or model downloads are needed by visitors.
+Install [requirements.txt](requirements.txt) in a Python 3.13 environment. Run `python train.py` to generate the [histories](journeys.py), fit the models and save weights and [results](results.json). Run `python -m unittest` and `streamlit run demo.py`. The demo uses NumPy and the saved weights. No API key or GPU is required.

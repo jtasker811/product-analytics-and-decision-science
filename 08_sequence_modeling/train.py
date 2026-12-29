@@ -5,7 +5,7 @@ from time import perf_counter
 import numpy as np
 import torch
 from xgboost import XGBClassifier
-from journeys import simulate, tabular, N
+from journeys import sessions, tabular, N, TASKS, LABELS
 from networks import SequenceModel
 
 
@@ -39,65 +39,47 @@ def train_net(name, x, y):
     return net, chosen
 
 
-def benchmark(predict, data):
-    # Median of warm single-customer calls on already prepared input.
-    one = data[:1]
-    predict(one)
-    times = []
-    for _ in range(100):
-        start = perf_counter()
-        predict(one)
-        times.append((perf_counter()-start)*1e6)
-    return round(float(np.median(times)), 1)
-
-
 def run():
     torch.set_num_threads(2)
-    x, y = simulate()
-    table = tabular(x)
-    tokens = torch.tensor(x)
-    result = {}
-    predictions = {}
-    for name in ["XGBoost", "GRU", "Transformer"]:
+    x, y = sessions()
+    test = slice(17000, None)
+    scores = {}
+
+
+    def record(name, p):
+        scores[name] = assess(y[test], p)
+        guesses = p.argmax(1)
+        scores[name]['precision_counts'] = {
+            label: [int(((guesses == i) & (y[test] == i)).sum()), int((guesses == i).sum())]
+            for i, label in enumerate(LABELS)}
+        print(name, scores[name], flush=True)
+
+    for name in ['GRU', 'Transformer']:
         start = perf_counter()
-        if name == "XGBoost":
-            tree = XGBClassifier(n_estimators=55, learning_rate=.13, max_depth=4,
-                                 random_state=811, n_jobs=2, objective="multi:softprob")
-            tree.fit(table[:14000], y[:14000])
-            elapsed = perf_counter()-start
-            size = len(tree.get_booster().save_raw())
-            predict, data, chosen = tree.predict_proba, table, 55
-        else:
-            model, chosen = train_net(name, tokens, torch.tensor(y))
-            elapsed = perf_counter()-start
-            params = {k: v.detach().numpy() for k, v in model.state_dict().items()}
-            np.savez(name.lower()+".npz", **params)
-            size = Path(name.lower()+".npz").stat().st_size
-            @torch.inference_mode()
-            def predict(batch):
-                return model(batch).softmax(1).numpy()
-            data = tokens
-        p = predict(data[17000:])
-        predictions[name] = p.argmax(1)
-        result[name] = dict(**assess(y[17000:], p), seconds=round(elapsed, 2),
-                            microseconds=benchmark(predict, data), bytes=size, step=chosen,
-                            validation=assess(y[14000:17000], predict(data[14000:17000])))
-        print(name, result[name], flush=True)
-    # A simple transition table uses only the last event, fitted on training data.
-    last = x[np.arange(len(x)), (x != 0).sum(1)-1]
-    counts = np.ones((N+1, N))
-    np.add.at(counts, (last[:14000], y[:14000]), 1)
-    rates = counts / counts.sum(1, keepdims=True)
-    result["Last event"] = assess(y[17000:], rates[last[17000:]])
-    result["Last event"]["validation"] = assess(y[14000:17000], rates[last[14000:17000]])
-    result["selected"] = min(result, key=lambda k: result[k]["validation"]["loss"])
-    # Paired uncertainty in top-choice accuracy on the same people.
-    diff = ((predictions['Transformer'] == y[17000:]).astype(float)
-            - (predictions['XGBoost'] == y[17000:]))
-    rng = np.random.default_rng(811)
-    result["gap95"] = np.quantile(rng.choice(diff, (2000, len(diff))).mean(1), [.025, .975]).tolist()
-    Path("results.json").write_text(json.dumps(result, indent=2)+"\n")
+        model, epoch = train_net(name, torch.tensor(x), torch.tensor(y))
+        elapsed = perf_counter() - start
+        np.savez(name.lower()+'.npz', **{k: v.detach().numpy() for k,v in model.state_dict().items()})
+        with torch.no_grad():
+            record(name, model(torch.tensor(x[test])).softmax(1).numpy())
+        scores[name].update(epoch=epoch, seconds=round(elapsed, 2))
+
+    starts = np.nonzero(x == 1)[1].reshape(len(x), 4)
+    first = x[np.arange(len(x))[:, None], starts[:, :3] + 2]
+    counts = (first[:, :, None] == np.arange(1, N+1)).sum(1)
+    features = tabular(x)
+    for name, table in [('XGBoost', features), ('XGBoost with session counts', np.c_[features, counts])]:
+        model = XGBClassifier(n_estimators=55, learning_rate=.13, max_depth=4,
+                              random_state=811, n_jobs=2, objective='multi:softprob')
+        start = perf_counter()
+        model.fit(table[:14000], y[:14000])
+        elapsed = perf_counter() - start
+        record(name, model.predict_proba(table[test]))
+        scores[name]["seconds"] = round(elapsed, 2)
+    # Break three-way ties by most recent task.
+    pick = np.where(first[:, 0] == first[:, 1], first[:, 0], first[:, 2])
+    scores['Repeat rule'] = {'correct': int((pick[test] == np.array(TASKS)[y[test]]).sum())}
+    Path('results.json').write_text(json.dumps(scores, indent=2)+'\n')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     run()

@@ -10,7 +10,7 @@ if st.query_params.get("project") == "next-action":
     folder = str(Path(__file__).resolve().parents[1] / "08_sequence_modeling")
     if folder not in sys.path:
         sys.path.insert(0, folder)
-    from shortcut_demo import show as show_banking_shortcuts
+    from visit_builder import show as show_banking_shortcuts
     show_banking_shortcuts()
     st.stop()
 

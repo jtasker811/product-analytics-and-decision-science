@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 import numpy as np
 import torch
-from bank_visits import sessions, TASKS
-from shortcut_scores import weights, predict
+from banking_events import sessions, TASKS
+from task_scores import weights, predict
 from networks import SequenceModel
 
 
@@ -42,7 +42,7 @@ class SequenceTests(unittest.TestCase):
 
     def test_app(self):
         from streamlit.testing.v1 import AppTest
-        app = AppTest.from_file('shortcut_demo.py').run()
+        app = AppTest.from_file('visit_builder.py').run()
         self.assertFalse(app.exception)
         before = [v.value for v in app.markdown]
         self.assertTrue(all(len(box.options) == 6 for box in app.selectbox))

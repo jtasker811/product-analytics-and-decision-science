@@ -5,7 +5,7 @@ from time import perf_counter
 import numpy as np
 import torch
 from xgboost import XGBClassifier
-from bank_visits import sessions, tabular, N, TASKS, LABELS
+from banking_events import sessions, tabular, N, TASKS, LABELS
 from networks import SequenceModel
 
 

@@ -1,6 +1,6 @@
 import torch
 from torch import nn
-from bank_visits import N, TASKS
+from banking_events import N, TASKS
 
 
 class SequenceModel(nn.Module):

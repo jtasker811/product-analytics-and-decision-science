@@ -2,21 +2,9 @@
 
 Jordan Tasker · Senior Data Analyst
 
-Seven decision-led analyses of a fictional UK bank, Finora, covering experimentation, causal inference, modeling and applied AI. Each one starts with a business question, uses simulated data and ends with a recommendation. Every folder has its own README, notebook and tests.
+Eight case studies at Finora, a fictional UK bank, covering experimentation, causal inference, modeling and applied AI. Each one starts with a business question, uses simulated data and ends with a recommendation. Each project includes a plain-English summary, code and tests.
 
 **Start here.** [A/B testing](01_experimentation/README.md) shows how I design and check an experiment, then turn the result into a business decision. [Predictive modeling](07_predictive_modeling/README.md) shows how I compare models with a simple baseline and test them on later customers.
-
-## Run it yourself
-
-The code needs Python 3.13. The pinned packages installed cleanly in a fresh virtual environment.
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-Folders 06 and 07 have their own `requirements.txt` with extra packages. Install the one for the project you want to run, then run `python -m unittest` from that folder. In `01_experimentation`, run `python -m unittest discover -s tests`. XGBoost on macOS needs an OpenMP runtime (`brew install libomp`). All data is generated from fixed seeds, so there are no files to download.
 
 ## How I approach analysis
 
@@ -31,8 +19,7 @@ I came to analytics through a degree in modern languages. Over my last few roles
 | Customer lifetime value | [Is £70 a reasonable price for a signup?](05_customer_value/README.md) | Forecast two-year earnings and check the estimate against later customers. |
 | Applied AI | [Why did weekly card adoption fall?](06_applied_ai/README.md) | Flag unusual changes and separate shifts in customer mix from changes in behavior. |
 | Predictive modeling | [Who is likely to stop using their card?](07_predictive_modeling/README.md) | Compare three models with a simple purchase rule and test the ranking on later customers. |
-
-All seven projects use simulated data from a fictional bank.
+| Deep learning | [Can sequence models predict the next action?](08_sequence_modeling/README.md) | Compare a GRU and a Transformer with XGBoost on the same customer histories. |
 
 ## A/B testing — Would a free month of Premium pay for itself?
 
@@ -90,6 +77,12 @@ A partner quoted £70 per signup. Using customer retention and earnings by produ
 
 [Customer value case](05_customer_value/README.md) · [Forecast and validation](05_customer_value/analysis.ipynb)
 
+## Applied AI — Why did weekly card adoption fall?
+
+The [Root Cause Investigator](06_applied_ai/README.md) flags unusual changes and shows how much came from a shift in the customer mix. In one week, adoption fell 3.39 percentage points. A larger share of new customers accounted for 2.51 points of that decline.
+
+**Check partner onboarding first.** Among new customers, adoption fell for those joining through partners while it rose slightly for those joining directly. The app suggests a possible explanation and a check that could rule it out.
+
 ## Predictive modeling — Which cardholders are at risk of inactivity?
 
 A predictive model uses past behavior to estimate what might happen next. Finora can contact 1,000 of 10,000 active cardholders. I compared three models with a simple rule of starting with customers who had gone longest without a purchase.
@@ -97,3 +90,23 @@ A predictive model uses past behavior to estimate what might happen next. Finora
 **Pilot a support message.** Random Forest identified 477 customers who went on to make no purchases for 30 days, compared with 347 using the simple rule. A randomized test would show how many customers the message actually helps retain.
 
 [Retention decision](07_predictive_modeling/README.md) · [Model comparison and SHAP explanation](07_predictive_modeling/analysis.ipynb)
+
+## Deep learning — Can we predict the next banking action?
+
+I trained two small neural networks on simulated customer journeys. When I swapped the order of a salary deposit and a savings page visit, the GRU changed its prediction. The Transformer still picked the same event.
+
+**Start with XGBoost.** It predicted 38.0% of next events correctly, compared with 37.7% for the GRU and 37.2% for the Transformer. It also trained fastest.
+
+[Sequence modeling case study](08_sequence_modeling/README.md) · [Model comparison](08_sequence_modeling/analysis.ipynb)
+
+## Run it yourself
+
+The code needs Python 3.13. Each project includes its own instructions where extra setup is needed.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Folders 06, 07 and 08 have their own `requirements.txt` with extra packages. Install the one for the project you want to run, then run `python -m unittest` from that folder. In `01_experimentation`, run `python -m unittest discover -s tests`. XGBoost on macOS needs an OpenMP runtime (`brew install libomp`). All data is generated from fixed seeds, so no external dataset is required.

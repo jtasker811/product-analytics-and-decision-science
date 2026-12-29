@@ -2,9 +2,10 @@
 import numpy as np
 
 EVENTS = ["Open app", "Check balance", "Salary deposit", "View savings",
-          "Move to savings", "Card purchase", "Pay a bill", "Send money"]
+          "Move to savings", "Card purchase", "Pay a bill", "Send money",
+          "View transactions", "Manage card"]
 N = len(EVENTS)
-TASKS = [4, 5, 7, 8]
+TASKS = [4, 5, 7, 8, 9, 10]
 LABELS = [EVENTS[i-1] for i in TASKS]
 
 
@@ -12,17 +13,18 @@ def sessions(seed=811):
     rng = np.random.default_rng(seed)
     x = np.zeros((20000, 32), dtype=int)
     y = np.empty(len(x), dtype=int)
-    tasks = TASKS  # view savings, transfer to savings, pay bill, send money
+    tasks = TASKS
     for i, row in enumerate(x):
-        usual, other = rng.choice(tasks, 2, replace=False)
+        usual = rng.choice(tasks)
+        others = [t for t in tasks if t != usual]
         events = []
         for _ in range(3):
-            events.extend([1, 2, usual if rng.random() < .8 else other])
+            events.extend([1, 2, usual if rng.random() < .8 else rng.choice(others)])
             # Later activity in the session may obscure the initial goal.
-            events.extend(rng.choice([2, 4, 5, 6, 7, 8], rng.integers(1, 6)))
+            events.extend(rng.choice([2, *TASKS], rng.integers(1, 6)))
         events.extend([1, 2])
         row[:len(events)] = events
-        y[i] = tasks.index(usual if rng.random() < .8 else other)
+        y[i] = tasks.index(usual if rng.random() < .8 else rng.choice(others))
     return x, y
 
 

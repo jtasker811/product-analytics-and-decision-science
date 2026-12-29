@@ -95,7 +95,7 @@ A predictive model uses past behavior to estimate what might happen next. Finora
 
 I trained a Transformer encoder and a GRU to predict what customers do after checking their balance. Both picked up on the order of tasks across visits, even when the totals stayed the same.
 
-**The Transformer matched a simple repeat rule at 74.0% accuracy** on 3,000 simulated test customers. The GRU reached 73.6%. I’d test the rule first and keep the networks as benchmarks for more varied customer histories.
+**The GRU reached 74.2% accuracy and the Transformer reached 73.9%** across six possible shortcuts for 3,000 simulated test customers. A simple repeat rule reached 74.4%. I’d test the rule first and keep the networks as benchmarks for more varied customer histories.
 
 [Sequence modeling case study](08_sequence_modeling/README.md) · [Model comparison](08_sequence_modeling/analysis.ipynb)
 

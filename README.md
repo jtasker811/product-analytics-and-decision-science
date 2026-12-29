@@ -91,11 +91,11 @@ A predictive model uses past behavior to estimate what might happen next. Finora
 
 [Retention decision](07_predictive_modeling/README.md) · [Model comparison and SHAP explanation](07_predictive_modeling/analysis.ipynb)
 
-## Deep learning — Can we predict the next banking action?
+## Deep learning — Which banking shortcut should come first?
 
-I trained two small neural networks on simulated customer journeys. When I swapped the order of a salary deposit and a savings page visit, the GRU changed its prediction. The Transformer still picked the same event.
+I trained a Transformer encoder and a GRU to predict what customers do after checking their balance. Both picked up on the order of tasks across visits, even when the totals stayed the same.
 
-**XGBoost predicted 38.0% of next events correctly** across 3,000 simulated test customers. That’s 39 more correct predictions per 1,000 than a simple rule using the last event. The GRU scored 37.7% and the Transformer scored 37.2%.
+**The Transformer matched a simple repeat rule at 74.0% accuracy** on 3,000 simulated test customers. The GRU reached 73.6%. I’d test the rule first and keep the networks as benchmarks for more varied customer histories.
 
 [Sequence modeling case study](08_sequence_modeling/README.md) · [Model comparison](08_sequence_modeling/analysis.ipynb)
 

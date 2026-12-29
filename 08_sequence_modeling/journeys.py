@@ -4,45 +4,26 @@ import numpy as np
 EVENTS = ["Open app", "Check balance", "Salary deposit", "View savings",
           "Move to savings", "Card purchase", "Pay a bill", "Send money"]
 N = len(EVENTS)
-EXAMPLES = {
-    "After payday": [1, 2, 3, 4, 2],
-    "Before payday": [1, 2, 4, 3, 2],
-    "Everyday spending": [1, 6, 2, 6, 2],
-}
+TASKS = [4, 5, 7, 8]
+LABELS = [EVENTS[i-1] for i in TASKS]
 
 
-def simulate(seed=811, n=20000):
-    """Generate independent customers. Predict the event after the visible prefix."""
+def sessions(seed=811):
     rng = np.random.default_rng(seed)
-    lengths = rng.integers(3, 33, n)
-    history = np.zeros((n, 33), dtype=int)
-    history[:, 0] = 1
-    rows = np.arange(n)
-    favorite = rng.choice([5, 6, 7, 8], n, p=[.2, .45, .2, .15])
-    for t in range(1, 33):
-        past = history[:, :t]
-        last = past[:, -1]
-        weights = np.tile([6., 9., 3., 5., 2., 12., 4., 4.], (n, 1))
-        weights[rows, favorite - 1] += 16
-        weights[last == 1, 1] += 68
-        weights[last == 3, 1] += 58
-        weights[last == 4, 4] += 70
-        weights[last == 6, 5] += 22
-        weights[last == 2, 3] += 12
-        # An unresolved savings visit after payday can carry across a balance check.
-        i = np.arange(t)
-        def latest(event):
-            return np.where(past == event, i, -99).max(axis=1)
-        salary, view, saved = latest(3), latest(4), latest(5)
-        fresh = (t - salary <= 6) & (salary > saved)
-        weights[fresh & (view > salary), 4] += 180
-        weights[fresh & (view < salary) & (last == 2), 6] += 112
-        weights[rows, last - 1] *= .15
-        cutoff = rng.random(n) * weights.sum(1)
-        history[:, t] = 1 + (weights.cumsum(1) < cutoff[:, None]).sum(1)
-    target = history[rows, lengths] - 1
-    x = np.where(np.arange(32) < lengths[:, None], history[:, :32], 0)
-    return x, target
+    x = np.zeros((20000, 32), dtype=int)
+    y = np.empty(len(x), dtype=int)
+    tasks = TASKS  # view savings, transfer to savings, pay bill, send money
+    for i, row in enumerate(x):
+        usual, other = rng.choice(tasks, 2, replace=False)
+        events = []
+        for _ in range(3):
+            events.extend([1, 2, usual if rng.random() < .8 else other])
+            # Later activity in the session may obscure the initial goal.
+            events.extend(rng.choice([2, 4, 5, 6, 7, 8], rng.integers(1, 6)))
+        events.extend([1, 2])
+        row[:len(events)] = events
+        y[i] = tasks.index(usual if rng.random() < .8 else other)
+    return x, y
 
 
 def tabular(x):

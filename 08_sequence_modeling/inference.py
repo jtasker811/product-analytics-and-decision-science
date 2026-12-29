@@ -34,7 +34,9 @@ def predict(events, kind="Transformer"):
             update = 1/(1+np.exp(-z-b))
             state = update*state + (1-update)*np.tanh(n+reset*c)
     else:
-        h = h + w['position.weight'][:len(h)]
+        steps = np.arange(len(h))
+        starts = np.maximum.accumulate(np.where(np.asarray(events) == 1, steps, 0))
+        h = h + w['position.weight'][steps - starts]
         def norm(x, prefix):
             x = (x-x.mean(-1, keepdims=True))/np.sqrt(x.var(-1, keepdims=True)+1e-5)
             return x*w[prefix+'.weight']+w[prefix+'.bias']

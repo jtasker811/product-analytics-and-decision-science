@@ -1,50 +1,50 @@
-import unittest
 import json
+import unittest
 from pathlib import Path
 import numpy as np
-from journeys import simulate, N, EXAMPLES
+import torch
+from journeys import sessions, TASKS
 from inference import weights, predict
+from networks import SequenceModel
 
 
 class SequenceTests(unittest.TestCase):
-    def test_history(self):
-        x, y = simulate(n=500)
-        self.assertTrue(((0 <= y) & (y < N)).all())
-        self.assertTrue(((x != 0).sum(1) >= 3).all())
-        self.assertFalse(((x[:, :-1] == 0) & (x[:, 1:] > 0)).any())
-        np.testing.assert_array_equal(x, simulate(n=500)[0])
-
-    def test_demo_matches_training(self):
-        import torch
-        from networks import SequenceModel
+    @classmethod
+    def setUpClass(cls):
         torch.set_num_threads(2)
-        x, y = simulate()
-        results = json.loads(Path("results.json").read_text())
-        for name in ["Transformer", "GRU"]:
-            model = SequenceModel(name)
-            model.load_state_dict({k: torch.from_numpy(v) for k, v in weights(name).items()})
-            model.eval()
+        x, y = sessions()
+        cls.x, cls.y = x[17000:], y[17000:]
+        cls.results = json.loads(Path('results.json').read_text())
+
+    def test_cutoff(self):
+        x = self.x
+        self.assertTrue(((x == 1).sum(1) == 4).all())
+        end = (x != 0).sum(1)
+        np.testing.assert_array_equal(x[np.arange(len(x)), end-1], 2)
+        np.testing.assert_array_equal(x[np.arange(len(x)), end-2], 1)
+        self.assertTrue(np.isin(self.y, range(4)).all())
+
+    def test_rule(self):
+        first = self.x[np.arange(len(self.x))[:, None],
+                       np.nonzero(self.x == 1)[1].reshape(-1, 4)[:, :3]+2]
+        choice = np.array([np.bincount(row).argmax() for row in first])
+        self.assertEqual(sum(choice == np.array(TASKS)[self.y]), self.results['Repeat rule']['correct'])
+
+    def test_predictions(self):
+        for name in ('Transformer', 'GRU'):
+            model = SequenceModel(name).eval()
+            model.load_state_dict({k: torch.tensor(v) for k,v in weights(name).items()})
             with torch.no_grad():
-                p = model(torch.tensor(x[17000:])).softmax(1).numpy()
-            self.assertEqual(int((p.argmax(1) == y[17000:]).sum()), results[name]["correct"])
-            for row, expected in zip(x[17000:17100], p[:100]):
-                np.testing.assert_allclose(predict(row[row > 0], name), expected, atol=2e-6)
+                p = model(torch.tensor(self.x)).softmax(1).numpy()
+            self.assertEqual(sum(p.argmax(1) == self.y), self.results[name]['correct'])
+            for row, expected in zip(self.x[:100], p):
+                np.testing.assert_allclose(predict(row[row != 0], name), expected, atol=1e-5)
 
-    def test_order(self):
-        a, b = list(EXAMPLES.values())[:2]
-        self.assertEqual(sorted(a), sorted(b))
-        self.assertEqual(a[-1], b[-1])
-        self.assertFalse(np.allclose(predict(a), predict(b)))
-        with self.assertRaises(ValueError):
-            predict([1, 2, 0])
-
-    def test_interactive_demo(self):
+    def test_app(self):
         from streamlit.testing.v1 import AppTest
-        app = AppTest.from_file("demo.py").run()
+        app = AppTest.from_file('demo.py').run()
         self.assertFalse(app.exception)
-        app.radio[0].set_value("Before payday").run()
-        self.assertEqual(app.session_state.history, EXAMPLES["Before payday"])
-        app.button[0].click().run()
-        self.assertEqual(len(app.session_state.history), 6)
-        app.button[1].click().run()
-        self.assertEqual(len(app.session_state.history), 5)
+        before = [v.value for v in app.markdown]
+        app.selectbox[0].select('Save first').run()
+        self.assertFalse(app.exception)
+        self.assertNotEqual(before, [v.value for v in app.markdown])

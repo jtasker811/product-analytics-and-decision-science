@@ -1,6 +1,6 @@
 # Is £70 a reasonable price for a new customer?
 
-**Decline the £70 quote.** A marketing partner wants £70 per new Finora account. I estimate the bank would recover **£55.26** in the first two years. For 10,000 signups, that leaves a projected **£147,376 shortfall**.
+**Decline the £70 quote.** A marketing partner wants £70 per new Finora account. I estimate the bank would recover **£55.26** in the first two years. For 10,000 signups, that leaves a projected **£147,376 shortfall**. In plain terms, the partner is charging more for each signup than the bank earns back from that customer within two years.
 
 ## What is customer lifetime value?
 
@@ -19,7 +19,7 @@ The basic plan earns less each month but more over the relationship. That change
 
 ## 1. Set the time limit
 
-Customer lifetime value estimates how much a customer contributes while they stay with a business. Finora wants to recover acquisition costs within two years. I counted earnings over those 24 months only. A customer might remain profitable for years afterward and still miss this deadline.
+Finora wants to recover what it spends on a new customer within two years. I counted earnings over those 24 months only. A customer might remain profitable for years afterward and still miss this deadline.
 
 ## 2. Compare customers from the day they joined
 

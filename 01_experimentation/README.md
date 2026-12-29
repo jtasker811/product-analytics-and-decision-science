@@ -1,6 +1,6 @@
 # Should Finora offer a free month of Premium?
 
-**Recommendation — Keep the £9.99 monthly offer.** The projected cost of a free month exceeded the value of the extra subscriptions by £39,360 per million offers.
+**Keep the £9.99 monthly offer.** The free month would cost Finora more than the extra subscriptions bring in, a projected shortfall of £39,360 for every million offers. In plain terms, too many of the people who took the free month would have paid anyway.
 
 ## What is an A/B test?
 
@@ -58,7 +58,7 @@ This projection assumes each extra paying customer contributes £80 after day 90
 | Refund requests per 10,000 customers | 3 more | 15 more | Within limit |
 | Account closures per 10,000 customers | 2 more | 5 more | **Still uncertain** |
 
-We saw about two extra closures per 10,000 customers, but the results are also consistent with six extra closures. That would exceed the bank’s limit.
+In plain terms, the free month costs the bank more per customer than it is willing to lose. We saw about two extra account closures per 10,000 customers, but the results are also consistent with six extra. That would break the bank’s limit, so this one stays unresolved.
 
 ## 6. Business recommendation
 

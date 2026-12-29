@@ -98,15 +98,3 @@ I trained a Transformer encoder and a GRU to predict what customers do after che
 **The GRU reached 74.2% accuracy and the Transformer reached 73.9%** across six possible shortcuts for 3,000 simulated test customers. A simple repeat rule reached 74.4%. I’d test the rule first and keep the networks as benchmarks for more varied customer histories.
 
 [Sequence modeling case study](08_sequence_modeling/README.md) · [Model comparison](08_sequence_modeling/analysis.ipynb)
-
-## Run it yourself
-
-The code needs Python 3.13. Each project includes its own instructions where extra setup is needed.
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-Folders 06, 07 and 08 have their own `requirements.txt` with extra packages. Install the one for the project you want to run, then run `python -m unittest` from that folder. In `01_experimentation`, run `python -m unittest discover -s tests`. XGBoost on macOS needs an OpenMP runtime (`brew install libomp`). All data is generated from fixed seeds, so no external dataset is required.

@@ -1,6 +1,6 @@
 # Does opening a debit card make customers more active?
 
-**Test a targeted invitation before expanding the campaign.** New cardholders used the app on 0.84 more days per week than other customers. After accounting for how active they already were, the estimated increase was **0.18 days per week**, or roughly one extra active day every five to six weeks.
+**Test a targeted invitation before expanding the campaign.** New cardholders used the app on 0.84 more days per week than other customers. After accounting for how active they already were, the estimated increase was **0.18 days per week**, or roughly one extra active day every five to six weeks. In plain terms, most of the gap came from the kind of customers who open cards, not from the card itself, so heavy promotion may not pay off.
 
 *Finora · Simulated debit card launch · 40,000 eligible customers*
 

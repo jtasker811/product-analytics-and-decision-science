@@ -1,6 +1,6 @@
 # How likely is the free trial to pay for itself?
 
-**Keep the standard £9.99 offer.** The free month has an estimated **6.5% chance of covering its cost** if each additional paying customer contributes £80 after day 90.
+**Keep the standard £9.99 offer.** The free month has an estimated **6.5% chance of covering its cost** if each additional paying customer contributes £80 after day 90. In plain terms, the free month is unlikely to earn its money back, and the odds only turn even if each new subscriber is worth about £100.
 
 ## What is Bayesian analysis?
 
@@ -52,7 +52,7 @@ Even at £100, the campaign is about as likely to lose money as it is to make mo
 
 ## 5. Is another test worth paying for?
 
-At £80 per subscriber, keeping the standard offer means passing up about **£740 in potential gains on average**. This includes zero missed gains in every scenario where the trial loses money. Even perfect knowledge of the adoption rates would be worth only that much for this one campaign.
+At £80 per subscriber, keeping the standard offer risks missing out on about **£740 in potential gains on average**. That is the most that extra certainty about adoption could ever be worth for this one campaign, so another test of the same offer is not worth paying for.
 
 **Skip a repeat of the same test.** Finance should first use renewal and servicing records to check the £80 assumption. Product should investigate a shorter trial only if it can reduce the first 90 days’ lost earnings from 34p per customer to within the 20p limit. Account closure risk also remains unresolved.
 

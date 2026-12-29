@@ -2,7 +2,7 @@
 
 After a balance check, Finora has space for one prominent shortcut. Should it highlight **View savings**, **Move to savings**, **Pay a bill**, **Send money**, **View transactions**, or **Manage card**?
 
-I trained a GRU and a Transformer encoder in PyTorch on simulated banking histories. **Both predicted about 74% of next tasks correctly.** A simple rule that picks the most frequent first task from the last three visits scored 74.4%. Ties go to the most recent task. I’d test that rule first.
+I trained a GRU and a Transformer encoder in PyTorch on simulated banking histories. **Both predicted about 74% of next tasks correctly.** A simple rule that picks the most frequent first task from the last three visits scored 74.4%. Ties go to the most recent task. I’d test that rule first. In plain terms, the complex models did no better than suggesting whatever the customer did first last time, which is far cheaper to build and run.
 
 *Finora · 20,000 simulated customers · six banking shortcuts*
 
